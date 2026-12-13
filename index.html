@@ -218,9 +218,20 @@ textarea.in{height:96px;padding:10px 12px;resize:none}
 .vstep+.vstep{border-top:1px solid var(--line)}
 .vstep .st{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--chip);color:var(--navy)}
 .vstep .st.ok{background:var(--green);color:#fff}
-.cam{width:220px;height:280px;margin:10px auto;border-radius:50%;border:5px solid var(--line);position:relative;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#f2f5f9,#d8e0ea);overflow:hidden}
-.cam.run{border-color:var(--green);animation:pulse 1s ease-in-out infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(46,157,87,.15)}}
+.sfx{position:fixed;inset:0;z-index:3000;background:#0b1d3a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 20px);overflow:auto}
+.sfx-x{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:10px;width:44px;height:44px;font-size:20px;color:#fff;z-index:2}
+.sfx-in{width:100%;max-width:380px}.sfx-in h2{font-size:24px;margin:0 0 8px}.sfx-in p,.sfx-in li{color:#d3dded;line-height:1.45}.sfx-in ul{padding-left:20px;margin:10px 0 16px}.sfx-in li{margin:6px 0}
+.sfx-in img{width:100%;max-height:46vh;object-fit:contain;border-radius:16px;margin:6px 0}
+.sfx-ok{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.08);border-radius:14px;padding:14px;font-size:14px;line-height:1.4}.sfx-ok input{width:24px;height:24px;flex:none;accent-color:var(--green)}
+.sfx-in .sfx-err{color:#ffb4ab;min-height:20px;margin:10px 2px}
+.sfx-cam{position:relative;width:min(84vw,340px);aspect-ratio:3/4;border-radius:24px;overflow:hidden;background:#000}
+.sfx-cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.sfx-cam svg{position:absolute;inset:0;width:100%;height:100%}.sfx-cam ellipse{fill:none;stroke:#fff;stroke-width:1;stroke-dasharray:3 2;opacity:.9}
+.sfx-arrow{position:absolute;top:40%;width:56px;height:56px;border-radius:50%;background:var(--green);display:none;place-items:center;font-size:30px;font-weight:800}
+.sfx-arrow.esquerda{display:grid;left:8px}.sfx-arrow.esquerda:after{content:'←'}.sfx-arrow.direita{display:grid;right:8px}.sfx-arrow.direita:after{content:'→'}
+.sfx-bar{position:absolute;left:0;right:0;bottom:0;height:8px;background:rgba(255,255,255,.25)}.sfx-bar i{display:block;height:100%;width:0;background:#5fd08a}
+.sfx-say{font-size:20px;font-weight:700;text-align:center;min-height:56px;margin:18px 0 8px;max-width:340px}
+.sfx-again{max-width:340px;flex:none}
 .plan{padding:16px;position:relative}
 .plan h4{margin:0;font-size:17px}.plan .pr{font-size:24px;font-weight:800;color:var(--navy);margin:4px 0}
 .plan ul{margin:8px 0 12px;padding-left:18px;font-size:14px;color:#33465f}
@@ -259,6 +270,7 @@ textarea.in{height:96px;padding:10px 12px;resize:none}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=5"></script>
+<script src="selfie.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
