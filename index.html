@@ -253,6 +253,12 @@ textarea.in{height:96px;padding:10px 12px;resize:none}
 .pics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .ptile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border:1.5px solid var(--line);border-radius:14px;background:#fff;text-align:center}
 .pbox{width:76px;height:76px;border-radius:50%;background:var(--chip);color:var(--navy);display:grid;place-items:center;overflow:hidden}.pbox.sq{border-radius:16px}.pbox img{width:100%;height:100%;object-fit:cover}
+.wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wk{margin:0;cursor:pointer}.photos .wk{width:160px}.wk .ph,.photos .wk .ph{height:120px;border-radius:14px;overflow:hidden;background:var(--chip)}
+.wk figcaption{font-size:12.5px;color:var(--mute);margin-top:6px;line-height:1.35}.wk figcaption b{display:block;color:var(--ink);font-size:14px}
+.wdel{display:block;color:var(--red);font-weight:600;padding:10px 0;font-size:13px}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.kv span{color:var(--mute);flex:none}.kv b{text-align:right;font-weight:600}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -274,11 +280,11 @@ textarea.in{height:96px;padding:10px 12px;resize:none}
 <input type="file" id="fileMedia" accept="image/*,video/*" multiple hidden>
 <input type="file" id="fileChat" accept="image/*" hidden>
 <input type="file" id="filePic" accept="image/*" hidden>
-<input type="file" id="fileDoc" accept="image/*" hidden>
+<input type="file" id="fileDoc" accept="application/pdf,image/jpeg,image/png" hidden>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="selfie.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="selfie.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
