@@ -261,11 +261,16 @@ textarea.in{height:96px;padding:10px 12px;resize:none}
 .hero{padding:16px}.hero span,.tile span{color:var(--mute);font-size:14px}.hero b{display:block;font-size:44px;line-height:1.1;margin:2px 0}.hero small,.tile small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.tile{padding:12px 14px}.tile b{display:block;font-size:24px;margin-top:2px}
 .krow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.krow:first-child{padding-top:0}.krow:last-child{border:0;padding-bottom:0}.krow b{white-space:nowrap}
-.dl{position:relative;margin-top:8px}.dl span{display:none;position:absolute;left:13px;top:0;line-height:48px;color:var(--mute);pointer-events:none}.dl.empty:not(:focus-within) span{display:block}.dl.empty:not(:focus-within) input{color:transparent}
+.dl{position:relative;margin-top:8px}.dl span{display:none;position:absolute;left:13px;top:0;line-height:48px;color:var(--mute);pointer-events:none}.dl.nil:not(:focus-within) span{display:block}.dl.nil:not(:focus-within) input{color:transparent}
 input[type=date].in{-webkit-appearance:none;appearance:none;display:block;min-width:0;line-height:45px}input[type=date]::-webkit-date-and-time-value{text-align:left}
 .rb{margin-top:14px}.rb:first-child{margin-top:0}.rb div{display:flex;justify-content:space-between;gap:10px;font-size:14px}.rb div b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rb div span{color:var(--mute);white-space:nowrap}.rb i{display:flex;gap:2px;height:12px;margin-top:6px}.rb u{display:block;min-width:3px}.rb u:last-child{border-radius:0 4px 4px 0}
 .rb .a,.leg .a{background:#1f6fd1}.rb .n,.leg .n{background:#d9730d}.rb .o,.leg .o{background:#c9d2de}.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-bottom:14px}.leg span{display:flex;align-items:center;gap:6px}.leg u{width:12px;height:12px;border-radius:3px}
 .ur{padding:10px 0;border-bottom:1px solid var(--line)}.ur:first-child{padding-top:0}.ur:last-of-type{border:0}.ur b,.ur span{display:block}.ur span{font-size:13px;color:var(--mute);margin-top:2px}
+.onsite{display:flex;gap:12px;background:#fff6e0;border:1px solid #f3d27a;border-radius:14px;padding:14px}.onsite svg{flex:none;color:#b07a00}.onsite p{margin:0;font-size:15px;line-height:1.4}.shot .ph.top img{object-position:top;cursor:default}
+.avail{margin-top:12px;background:var(--chip);border-radius:12px;padding:12px 14px;font-size:14px}.avail b{display:flex;align-items:center;gap:6px;margin-bottom:4px}.avail span{display:block;color:var(--mute);margin-top:2px}
+.slot{padding:12px;margin-top:8px}.hrs{display:flex;gap:10px;align-items:end;margin-top:8px}.hrs label{flex:1;min-width:0;font-size:13px;color:var(--mute)}.hrs .in{margin-top:4px;color:var(--ink);min-width:0;-webkit-appearance:none;appearance:none}.hrs .ib{color:var(--mute);flex:none}
+#pinMap{position:relative;height:300px;border-radius:14px;overflow:hidden;isolation:isolate;background:var(--chip)}#pinMap .pm{position:absolute;inset:0}.pin{position:absolute;left:50%;top:50%;z-index:1000;transform:translate(-50%,-100%);pointer-events:none;color:var(--red)}.pin svg{width:44px;height:44px;display:block;fill:#fff}
+.qt{margin:10px 0 0;padding:10px 12px;background:var(--chip);border-radius:10px}
 .wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .wk{margin:0;cursor:pointer}.photos .wk{width:160px}.wk .ph,.photos .wk .ph{height:120px;border-radius:14px;overflow:hidden;background:var(--chip)}
 .wk figcaption{font-size:12.5px;color:var(--mute);margin-top:6px;line-height:1.35}.wk figcaption b{display:block;color:var(--ink);font-size:14px}
@@ -297,8 +302,8 @@ input[type=date].in{-webkit-appearance:none;appearance:none;display:block;min-wi
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="selfie.js?v=12"></script>
-<script src="foto.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="selfie.js?v=13"></script>
+<script src="foto.js?v=13"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

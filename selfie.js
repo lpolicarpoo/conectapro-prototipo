@@ -4,7 +4,7 @@
 const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const MODEL='https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
 const SECS=5,TURN=.2,FRONT=.07,wait=ms=>new Promise(r=>setTimeout(r,ms));
-const VIRTUAL=/virtual|obs|manycam|snap|xsplit|droidcam|iriun|epoccam|mmhmm|camo|ndi|fake/i;
+const VIRTUAL=/virtual|\b(obs|snap|camo|ndi)\b|manycam|snap ?camera|xsplit|droidcam|iriun|epoccam|mmhmm|fake/i;
 let lmP;
 const loadLM=()=>lmP||(lmP=(async()=>{const v=await import(MP+'/vision_bundle.mjs');const fs=await v.FilesetResolver.forVisionTasks(MP+'/wasm');
  return v.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:MODEL,delegate:'CPU'},runningMode:'VIDEO',numFaces:2})})().catch(e=>{lmP=null;throw e}));
