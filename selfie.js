@@ -15,6 +15,8 @@ const size=l=>Math.hypot(l[10].x-l[152].x,l[10].y-l[152].y);
 // Abertura dos olhos (altura ÷ largura): fechado fica perto de 0,05; aberto, acima de 0,18.
 const eyes=(l,r)=>{const e=(a,b,c,d)=>Math.abs(l[a].y-l[b].y)*r/(Math.abs(l[c].x-l[d].x)||1e-6);return Math.max(e(159,145,33,133),e(386,374,362,263))};
 const EYE=.12;
+// Foto de perfil: acha os rostos na imagem, no próprio aparelho.
+let imP;window.findFaces=async c=>{imP=imP||(async()=>{const v=await import(MP+'/vision_bundle.mjs');const fs=await v.FilesetResolver.forVisionTasks(MP+'/wasm');return v.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:MODEL,delegate:'CPU'},runningMode:'IMAGE',numFaces:3})})().catch(e=>{imP=null;throw e});return (await imP).detect(c).faceLandmarks.map(l=>{const X=l.map(p=>p.x),Y=l.map(p=>p.y),x=Math.min(...X),y=Math.min(...Y);return {x,y,w:Math.max(...X)-x,h:Math.max(...Y)-y}})};
 window.openSelfie=({sb,uid,gps,areaName,locErr,errMsg,done})=>{
  const el=document.createElement('div');el.className='sfx';el.setAttribute('role','dialog');el.setAttribute('aria-label','Selfie em vídeo');document.body.appendChild(el);
  let stream,closed=false,video;

@@ -246,6 +246,13 @@ textarea.in{height:96px;padding:10px 12px;resize:none}
 .hide{display:none!important}
 :focus-visible{outline:3px solid var(--star);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.pic{position:relative;display:block;flex:none}.lg{position:absolute;right:-4px;bottom:-4px;border-radius:50%;border:2px solid #fff;background:#fff;object-fit:contain;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.av.big100{width:100%;height:100%}
+.avaw{position:relative;width:fit-content;margin:0 auto}.avaw .lg{right:-24px;bottom:0}
+.cambtn{position:absolute;left:-24px;bottom:0;width:44px;height:44px;border-radius:50%;background:var(--green);color:#fff;border:3px solid var(--navy);display:grid;place-items:center}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.ptile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border:1.5px solid var(--line);border-radius:14px;background:#fff;text-align:center}
+.pbox{width:76px;height:76px;border-radius:50%;background:var(--chip);color:var(--navy);display:grid;place-items:center;overflow:hidden}.pbox.sq{border-radius:16px}.pbox img{width:100%;height:100%;object-fit:cover}
 </style>
 </head>
 <body>
@@ -266,11 +273,12 @@ textarea.in{height:96px;padding:10px 12px;resize:none}
 </div>
 <input type="file" id="fileMedia" accept="image/*,video/*" multiple hidden>
 <input type="file" id="fileChat" accept="image/*" hidden>
+<input type="file" id="filePic" accept="image/*" hidden>
 <input type="file" id="fileDoc" accept="image/*" hidden>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="selfie.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="selfie.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
