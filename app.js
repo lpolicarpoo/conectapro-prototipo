@@ -1,7 +1,7 @@
 /* ConectaPro – protótipo web ligado ao Supabase */
 {
 // Versão mostrada em Meu perfil. 1º número: banco de dados ou recurso novo. 2º: segurança. 3º: ajuste simples.
-const APP_VERSION='7.0.0';
+const APP_VERSION='7.1.0';
 const SUPABASE_URL='https://dwbppgukrcdydvqwwcdb.supabase.co';
 const SUPABASE_KEY='sb_publishable_UmGpfVPeUJaQI4QY7Vj4IQ_nUratrrc';
 const sb_=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
