@@ -1,7 +1,7 @@
 /* ConectaPro – protótipo web ligado ao Supabase */
 {
 // Versão mostrada em Meu perfil. 1º número: banco de dados ou recurso novo. 2º: segurança. 3º: ajuste simples.
-const APP_VERSION='7.1.0';
+const APP_VERSION='7.1.1';
 const SUPABASE_URL='https://dwbppgukrcdydvqwwcdb.supabase.co';
 const SUPABASE_KEY='sb_publishable_UmGpfVPeUJaQI4QY7Vj4IQ_nUratrrc';
 const sb_=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -109,7 +109,7 @@ const placeLabel=p=>{const b=p.district||p.locality||(p.type==='district'?p.name
 async function areaName(lat,lng){try{const r=await fetch('https://photon.komoot.io/reverse?lat='+lat.toFixed(3)+'&lon='+lng.toFixed(3));const f=(await r.json()).features[0];return (f&&placeLabel(f.properties))||'Minha região'}catch(e){return 'Minha região'}}
 async function findPlace(q,city){const r=await fetch('https://photon.komoot.io/api/?limit=5&q='+encodeURIComponent(q+', Brasil'));const f=(await r.json()).features.find(x=>x.properties.countrycode==='BR'&&[x.properties.city,x.properties.name].includes(city));return f&&{lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0]}}
 const gps=()=>new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lng:p.coords.longitude}),no,{enableHighAccuracy:true,timeout:15000,maximumAge:60000}):no({code:0}));
-const locErr=e=>e&&e.code===1?'A localização está bloqueada. No iPhone: Ajustes › Privacidade e Segurança › Serviços de Localização › Sites do Safari › Durante o Uso. Ou informe seu CEP.':'Não consegui achar sua posição agora. Tente de novo ou informe seu CEP.';
+const locErr=e=>e&&e.code===1?(/Android/i.test(navigator.userAgent)?'A localização está bloqueada. No Chrome, toque no ícone à esquerda do endereço › Permissões › Local › Permitir, e confira se a Localização do celular está ligada. Ou informe seu CEP.':'A localização está bloqueada. No iPhone: Ajustes › Privacidade e Segurança › Serviços de Localização › Sites do Safari › Durante o Uso. Ou informe seu CEP.'):'Não consegui achar sua posição agora. Tente de novo ou informe seu CEP.';
 const locKey=()=>'cp-loc-'+S.uid;
 async function setPlace(target,p){if(target==='draft'){if(S.draft)S.draft.place=p;return}
  S.pos=p.exact?{lat:p.lat,lng:p.lng}:null;const upd={bairro:p.bairro,lat:r2(p.lat),lng:r2(p.lng)};const changed=S.me.bairro!==upd.bairro||+S.me.lat!==upd.lat||+S.me.lng!==upd.lng;
@@ -435,11 +435,13 @@ function render(keep){const sc=app.querySelector('.scr');const top=keep&&sc?sc.s
 function mountPin(){const h=document.getElementById('pinMap');if(!window.L){h.remove();return}const el=document.createElement('div');el.className='pm';h.prepend(el);const m=L.map(el,{center:[S.pin.lat,S.pin.lng],zoom:S.pin.zoom||17,zoomControl:true});m.attributionControl.setPrefix(false);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(m);m.on('moveend',()=>{const c=m.getCenter();Object.assign(S.pin,{lat:c.lat,lng:c.lng,zoom:m.getZoom()})});S.pinMap=m}
 const MAIN=['home','search','msgs','profile'];
 function go(s,params={},push=true){if(push&&!['splash','welcome'].includes(S.screen))S.stack.push([S.screen,S.params]);S.screen=s;S.params=params;S.sheet=null;if(MAIN.includes(s)){S.tab=s;S.stack=[]}render();}
+history.replaceState({cp:0},'');history.pushState({cp:1},'');
+addEventListener('popstate',()=>{const x=document.querySelector('.sfx .sfx-x');let ok=true;if(x)x.click();else if(S.sheet){S.sheet=null;render(true)}else if(S.stack.length)back();else if(!['splash','welcome','home'].includes(S.screen))go(S.uid?'home':'welcome',{},false);else ok=false;if(ok)history.pushState({cp:1},'')});
 function back(){S.sheet=null;const p=S.stack.pop();if(p){S.screen=p[0];S.params=p[1];render()}else go(S.uid?'home':'welcome',{},false);}
 function newDraft(proId){const pr=proId&&PRO(proId);S.draft={pro:pr?proId:null,step:1,media:[],title:'',desc:'',cat:pr&&pr.category||'pintor',place:null,slots:[{d:'',from:'08:00',to:'18:00'}],budget:350,raise:true,deadline:'',onlyV:true,min:4};}
 function saveDraftFields(){const d=S.draft,g=id=>document.getElementById(id);if(g('dTitle'))d.title=g('dTitle').value.trim();if(g('dDesc'))d.desc=g('dDesc').value.trim();if(g('dLine')&&/^\d{4}-/.test(g('dLine').value))d.deadline=g('dLine').value;d.slots.forEach((x,i)=>{if(g('slD'+i)){x.d=g('slD'+i).value;x.from=g('slF'+i).value.slice(0,5);x.to=g('slT'+i).value.slice(0,5)}});if(g('dBud'))d.budget=Math.max(0,parseInt(g('dBud').value.replace(/\D/g,''))||0);}
 function validCPF(v){const c=v.replace(/\D/g,'');if(c.length!==11||/^(\d)\1+$/.test(c))return false;let s=0;for(let i=0;i<9;i++)s+=+c[i]*(10-i);let d=(s*10)%11%10;if(d!==+c[9])return false;s=0;for(let i=0;i<10;i++)s+=+c[i]*(11-i);d=(s*10)%11%10;return d===+c[10];}
-const errMsg=e=>{const m=(e&&e.message)||String(e);if(/Invalid login/i.test(m))return 'E-mail ou senha incorretos.';if(/already registered|Database error saving new user/i.test(m))return 'Não deu para criar a conta: este e-mail já está em uso em outra conta. Use Entrar ou outro e-mail.';if(/Email not confirmed/i.test(m))return 'Confirme seu e-mail pelo link que enviamos.';if(/not authorized/i.test(m))return 'Nesta fase de testes o app ainda não envia e-mail para este endereço. Fale com a equipe.';if(/row-level security.*messages/i.test(m))return 'A conversa está fechada: não há serviço ativo.';if(/rate limit/i.test(m))return 'Muitas tentativas. Aguarde um pouco.';return m;};
+const errMsg=e=>{const m=(e&&e.message)||String(e);if(/Failed to fetch|NetworkError|Load failed|fetch failed|ERR_NAME/i.test(m)||(e&&e.name==='AuthRetryableFetchError'))return 'Não consegui falar com o servidor. Confira a internet e tente de novo em alguns minutos.';if(/Invalid login/i.test(m))return 'E-mail ou senha incorretos.';if(/already registered|Database error saving new user/i.test(m))return 'Não deu para criar a conta: este e-mail já está em uso em outra conta. Use Entrar ou outro e-mail.';if(/Email not confirmed/i.test(m))return 'Confirme seu e-mail pelo link que enviamos.';if(/not authorized/i.test(m))return 'Nesta fase de testes o app ainda não envia e-mail para este endereço. Fale com a equipe.';if(/row-level security.*messages/i.test(m))return 'A conversa está fechada: não há serviço ativo.';if(/rate limit/i.test(m))return 'Muitas tentativas. Aguarde um pouco.';return m;};
 async function invite(rid,pid){const{error}=await sb_.rpc('invite_provider',{p_request:rid,p_provider:pid});if(error)return errMsg(error);if(!invitedTo(rid,pid))S.invites.push({request_id:rid,provider_id:pid,created_at:new Date().toISOString()});return ''}
 const nextPropose=id=>{const o=S.offers.find(x=>x.id===id);return {k:!S.steps.tel?'tel':!S.me.photo_path?'needPhoto':o.only_verified&&!S.me.verified&&!invitedMe(id)?'needVerify':'propose',id}};
 // Recorta, reduz e regrava a imagem (isso também remove o local gravado pela câmera).
@@ -629,5 +631,5 @@ async function newVersion(){try{const t=await(await fetch(location.pathname+'?c=
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)newVersion()});newVersion();
 
 render();
-(async()=>{const{data}=await sb_.auth.getSession();const u=data.session&&data.session.user;setTimeout(()=>{if(u)enter(u);else go('welcome',{},false)},u?300:1200)})();
+(async()=>{let data;try{({data}=await Promise.race([sb_.auth.getSession(),new Promise((_,no)=>setTimeout(()=>no(new Error('Failed to fetch')),8000))]))}catch(e){go('welcome',{},false);toast(errMsg(e));return}const u=data.session&&data.session.user;setTimeout(()=>{if(u)enter(u);else go('welcome',{},false)},u?300:1200)})();
 }
