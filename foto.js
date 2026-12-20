@@ -20,7 +20,7 @@ window.openServicePhoto=({sb,uid,request,title,kind,areaName,locErr,errMsg,done}
   if(closed)return;if(r.error){intro(errMsg(r.error));return}id=r.data;camera()}
  async function camera(){
   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false})}
-  catch(e){if(!closed)intro(e.name==='NotAllowedError'?(/Android/i.test(navigator.userAgent)?'A câmera está bloqueada. No Chrome, toque no ícone à esquerda do endereço › Permissões › Câmera › Permitir. Depois tente de novo.':'A câmera está bloqueada. No iPhone: Ajustes › Apps › Safari › Câmera › Permitir. Depois tente de novo.'):'Não encontrei uma câmera disponível neste aparelho.');return}
+  catch(e){if(!closed)intro(e.name==='NotAllowedError'?(/Android/i.test(navigator.userAgent)?'A câmera está bloqueada. No Chrome, toque no ícone à esquerda do endereço › Permissões › Câmera › Permitir. Depois tente de novo.':/ConectaProApp/.test(navigator.userAgent)?'A câmera está bloqueada. No iPhone: Ajustes › Apps › ConectaPro › ative Câmera. Depois tente de novo.':'A câmera está bloqueada. No iPhone: Ajustes › Apps › Safari › Câmera › Permitir. Depois tente de novo.'):'Não encontrei uma câmera disponível neste aparelho.');return}
   if(closed){stop();return}
   const label=stream.getVideoTracks()[0].label;if(VIRTUAL.test(label)){stop();intro('Detectei uma câmera virtual ('+label+'). Use a câmera do aparelho.');return}
   page('<div class="sfx-cam rear"><video playsinline muted autoplay></video></div><p class="sfx-say" id="ftSay">Enquadre o serviço e toque no botão</p><button class="shut" id="ftShot" aria-label="Tirar foto"></button>');

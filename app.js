@@ -1,7 +1,7 @@
 /* ConectaPro – protótipo web ligado ao Supabase */
 {
 // Versão mostrada em Meu perfil. 1º número: banco de dados ou recurso novo. 2º: segurança. 3º: ajuste simples.
-const APP_VERSION='8.0.0';
+const APP_VERSION='8.0.1';
 const SUPABASE_URL='https://dwbppgukrcdydvqwwcdb.supabase.co';
 const SUPABASE_KEY='sb_publishable_UmGpfVPeUJaQI4QY7Vj4IQ_nUratrrc';
 const sb_=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -109,7 +109,7 @@ const placeLabel=p=>{const b=p.district||p.locality||(p.type==='district'?p.name
 async function areaName(lat,lng){try{const r=await fetch('https://photon.komoot.io/reverse?lat='+lat.toFixed(3)+'&lon='+lng.toFixed(3));const f=(await r.json()).features[0];return (f&&placeLabel(f.properties))||'Minha região'}catch(e){return 'Minha região'}}
 async function findPlace(q,city){const r=await fetch('https://photon.komoot.io/api/?limit=5&q='+encodeURIComponent(q+', Brasil'));const f=(await r.json()).features.find(x=>x.properties.countrycode==='BR'&&[x.properties.city,x.properties.name].includes(city));return f&&{lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0]}}
 const gps=()=>new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lng:p.coords.longitude}),no,{enableHighAccuracy:true,timeout:15000,maximumAge:60000}):no({code:0}));
-const locErr=e=>e&&e.code===1?(/Android/i.test(navigator.userAgent)?'A localização está bloqueada. No Chrome, toque no ícone à esquerda do endereço › Permissões › Local › Permitir, e confira se a Localização do celular está ligada. Ou informe seu CEP.':'A localização está bloqueada. No iPhone: Ajustes › Privacidade e Segurança › Serviços de Localização › Sites do Safari › Durante o Uso. Ou informe seu CEP.'):'Não consegui achar sua posição agora. Tente de novo ou informe seu CEP.';
+const locErr=e=>e&&e.code===1?(/Android/i.test(navigator.userAgent)?'A localização está bloqueada. No Chrome, toque no ícone à esquerda do endereço › Permissões › Local › Permitir, e confira se a Localização do celular está ligada. Ou informe seu CEP.':'A localização está bloqueada. No iPhone: Ajustes › Privacidade e Segurança › Serviços de Localização › '+(/ConectaProApp/.test(navigator.userAgent)?'ConectaPro':'Sites do Safari')+' › Durante o Uso. Ou informe seu CEP.'):'Não consegui achar sua posição agora. Tente de novo ou informe seu CEP.';
 const locKey=()=>'cp-loc-'+S.uid;
 async function setPlace(target,p){if(target==='draft'){if(S.draft)S.draft.place=p;return}
  S.pos=p.exact?{lat:p.lat,lng:p.lng}:null;const upd={bairro:p.bairro,lat:r2(p.lat),lng:r2(p.lng)};const changed=S.me.bairro!==upd.bairro||+S.me.lat!==upd.lat||+S.me.lng!==upd.lng;

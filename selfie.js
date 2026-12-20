@@ -34,7 +34,7 @@ window.openSelfie=({sb,uid,gps,areaName,locErr,errMsg,done})=>{
   if(!navigator.mediaDevices||!window.MediaRecorder){intro('Este navegador não grava vídeo. Use o Chrome no Android ou o Safari no iPhone, atualizados.');return}
   const loading=loadLM();loading.catch(()=>{});
   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}},audio:false})}
-  catch(e){intro(e.name==='NotAllowedError'?(/Android/i.test(navigator.userAgent)?'A câmera está bloqueada. No Chrome, toque no ícone à esquerda do endereço › Permissões › Câmera › Permitir. Depois tente de novo.':'A câmera está bloqueada. No iPhone: Ajustes › Apps › Safari › Câmera › Permitir. Depois tente de novo.'):'Não encontrei uma câmera disponível neste aparelho.');return}
+  catch(e){intro(e.name==='NotAllowedError'?(/Android/i.test(navigator.userAgent)?'A câmera está bloqueada. No Chrome, toque no ícone à esquerda do endereço › Permissões › Câmera › Permitir. Depois tente de novo.':/ConectaProApp/.test(navigator.userAgent)?'A câmera está bloqueada. No iPhone: Ajustes › Apps › ConectaPro › ative Câmera. Depois tente de novo.':'A câmera está bloqueada. No iPhone: Ajustes › Apps › Safari › Câmera › Permitir. Depois tente de novo.'):'Não encontrei uma câmera disponível neste aparelho.');return}
   if(closed){stop();return}
   const track=stream.getVideoTracks()[0];
   if(VIRTUAL.test(track.label)){stop();intro('Detectei uma câmera virtual ou com filtro ('+track.label+'). Use a câmera do aparelho.');return}
