@@ -1,7 +1,7 @@
 /* ConectaPro – app web ligado ao Supabase */
 {
 // Versão mostrada em Meu perfil. 1º número: banco de dados ou recurso novo. 2º: segurança. 3º: ajuste simples.
-const APP_VERSION='12.0.0',TERMS='2026-12-27';
+const APP_VERSION='13.0.0',TERMS='2026-12-27';
 const SUPABASE_URL='https://dwbppgukrcdydvqwwcdb.supabase.co';
 const SUPABASE_KEY='sb_publishable_UmGpfVPeUJaQI4QY7Vj4IQ_nUratrrc';
 // Volta do Google (?code ou ?error) e do link "esqueci minha senha" (#type=recovery): lê antes de o Supabase limpar o endereço.
@@ -244,7 +244,35 @@ const agree=()=>'<label class="agree"><input type="checkbox" id="suOk" required'
 V.legal=p=>{const t={termos:'Termos de uso',privacidade:'Política de privacidade'}[p.id];if(!t)return hdr('Documento')+'<div class="scr"></div>';S.docs=S.docs||{};if(!S.docs[p.id])loadDoc(p.id);return hdr(t)+'<div class="scr"><div class="pad doc">'+(S.docs[p.id]||loading)+'</div></div>'};
 async function loadDoc(k){if(S.docBusy)return;S.docBusy=true;let h;try{const r=await fetch(k+'.html');if(!r.ok)throw 0;h=new DOMParser().parseFromString(await r.text(),'text/html').querySelector('main').innerHTML}catch(e){}S.docBusy=false;if(h)S.docs[k]=h;if(S.screen==='legal'&&S.params.id===k){if(h)render();else{const d=app.querySelector('.doc');if(d)d.innerHTML='<p class="empty">Não consegui abrir. Confira a internet e volte a esta tela.</p>'}}}
 V.terms=()=>hdr('Termos de uso',{back:false})+'<div class="scr"><form class="pad" id="fTerms"><h2 style="margin:8px 0 4px;font-size:24px">Antes de continuar</h2><p style="margin:0 0 14px;color:var(--mute)">Leia e aceite as regras do ConectaPro. Elas explicam como o app funciona, o que não é permitido e como cuidamos dos seus dados.</p>'+agree()+'<p id="tmErr" class="meta" role="alert" style="color:var(--red);min-height:18px;margin:8px 2px"></p><button class="btn g" type="submit">Aceitar e continuar</button><p style="text-align:center;margin:16px 0"><button type="button" style="color:var(--navy);font-weight:600;padding:8px" data-a="logout">Sair</button></p></form></div>';
-V.welcome=()=>sb()+'<div class="welcome"><div class="art"><svg width="260" height="200" viewBox="0 0 260 200" aria-hidden="true"><circle cx="130" cy="100" r="88" fill="#0d2f60"/><g transform="translate(40 55)"><rect width="80" height="96" rx="14" fill="#fff"/><rect x="10" y="12" width="60" height="34" rx="8" fill="#e5f4ea"/><circle cx="40" cy="29" r="10" fill="#2e9d57"/><rect x="10" y="54" width="60" height="7" rx="3" fill="#e1e7ef"/><rect x="10" y="66" width="40" height="7" rx="3" fill="#e1e7ef"/><rect x="10" y="80" width="60" height="10" rx="5" fill="#2e9d57"/></g><g transform="translate(140 40)"><rect width="80" height="96" rx="14" fill="#fff"/><rect x="10" y="12" width="60" height="40" rx="8" fill="#dbe8f7"/><path d="M22 44l12-14 10 10 6-6 12 10z" fill="#7fa6d6"/><rect x="10" y="60" width="44" height="8" rx="3" fill="#123e7c"/><rect x="30" y="74" width="40" height="8" rx="4" fill="#e1e7ef"/></g></svg></div><h2>Bem-vindo ao ConectaPro!</h2><p>Peça um serviço com uma foto e receba propostas de profissionais perto de você.</p><button class="btn g" data-a="go" data-s="login">Entrar</button><button class="btn o" style="margin-top:10px;background:transparent;color:#fff;border-color:rgba(255,255,255,.5)" data-a="go" data-s="signup">Criar conta</button></div>';
+/* Abertura: uma rua com janelas apagadas. A pessoa pede com uma foto, as janelas acendem, vêm as propostas e o serviço fica pronto.
+   O passo é a classe s1..s4 em #story; o CSS faz o resto. */
+const STORY=['Todo dia alguém precisa de uma mão.','Você mostra o que precisa com uma foto.','Os profissionais perto de você aparecem.','As propostas chegam e você escolhe.','Serviço feito, e você avalia.'];
+const story=(()=>{
+ const lit=(look,size)=>av(look,size).replace(/<rect width="40" height="40" fill="[^"]*"/,'<rect width="40" height="40" fill="#ffdc85"');
+ const win=(x,y,n,look,price)=>'<g transform="translate('+x+' '+y+')"><rect x="-3" y="-3" width="46" height="46" rx="5" fill="#092450"/><g class="wl" style="--d:'+n*.28+'s"><rect x="-3" y="-3" width="46" height="46" rx="5" fill="#f5b301"/>'+lit(look,40)+'</g><path d="M20 0v40M0 20h40" stroke="#092450" stroke-width="2" class="wx" style="--d:'+n*.28+'s"/><g class="of" style="--d:'+n*.2+'s"><rect x="-9" y="-29" width="58" height="22" rx="11" fill="#fff"/><path d="M15-8l5 6 5-6z" fill="#fff"/><text x="20" y="-13.5" text-anchor="middle" font-size="12.5" font-weight="800" fill="#123e7c">'+price+'</text></g></g>';
+ const who=(id,x,look)=>'<g transform="translate('+x+' 236)"><circle r="30" fill="#fff"/><clipPath id="'+id+'"><circle cx="27" cy="27" r="27"/></clipPath><g transform="translate(-27 -27)" clip-path="url(#'+id+')">'+av(look,54)+'</g></g>';
+ const star=x=>'<path transform="translate('+x+' 0) scale(.62)" d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="#f5b301"/>';
+ return '<svg viewBox="0 30 340 268" preserveAspectRatio="xMidYMax meet" aria-hidden="true">'
+  +'<g fill="#0d2f60"><path d="M8 78L51 44l43 34v80H8z"/><path d="M100 36h64v122h-64z"/><path d="M168 78l43-34 43 34v80h-86z"/><path d="M260 48h66v110h-66z"/><rect y="156" width="340" height="7" rx="3.5"/></g>'
+  +'<g fill="#092450"><rect x="41" y="130" width="20" height="26" rx="2"/><rect x="122" y="126" width="20" height="30" rx="2"/><rect x="201" y="130" width="20" height="26" rx="2"/><rect x="283" y="126" width="20" height="30" rx="2"/></g>'
+  +'<g class="rg"><circle cx="170" cy="230" r="60"/><circle cx="170" cy="230" r="60"/></g>'
+  +'<path class="ln" pathLength="1" d="M170 180C170 150 211 168 211 126"/>'
+  +win(31,80,1,[1,0,'#2a1a10'],'R$ 180')+win(112,66,0,[0,1,'#1d1d1f'],'R$ 210')+win(191,80,2,[1,1,'#5a3a22'],'R$ 150')+win(273,74,3,[0,0,'#8a8f99'],'R$ 190')
+  +who('stA',62,[2,1,'#3a2418'])
+  +'<g class="pr">'+who('stB',278,[1,1,'#5a3a22'])+'</g>'
+  +'<g class="cd"><rect x="116" y="176" width="108" height="118" rx="14" fill="#fff"/><g transform="translate(124 184)"><clipPath id="stC"><rect width="92" height="70" rx="8"/></clipPath><g clip-path="url(#stC)"><rect width="92" height="70" fill="#dbe8f7"/><path d="M0 18h92M0 36h92M23 0v54M46 0v54M69 0v54" stroke="#fff" stroke-width="1.5"/><rect y="54" width="92" height="16" fill="#9fb4cc"/><path d="M30 54V30a13 13 0 0 1 26 0v5" fill="none" stroke="#4b5a70" stroke-width="7"/><path d="M22 30h16" stroke="#4b5a70" stroke-width="5" stroke-linecap="round"/>'
+  +'<g class="bad"><path class="dp" d="M56 40c3 4 4 5 4 7a4 4 0 0 1-8 0c0-2 1-3 4-7z" fill="#2e7dd7"/><ellipse cx="58" cy="61" rx="24" ry="5" fill="#2e7dd7"/></g></g></g>'
+  +'<g class="ask"><rect x="124" y="262" width="66" height="8" rx="4" fill="#123e7c"/><rect x="124" y="276" width="44" height="7" rx="3.5" fill="#d3dbe6"/></g>'
+  +'<g class="done"><g transform="translate(132 263)">'+[0,15,30,45,60].map(star).join('')+'</g><circle cx="212" cy="188" r="15" fill="#1d7a40" stroke="#fff" stroke-width="3"/><path d="M205.5 188.5l4.5 4.5 8.5-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>';
+})();
+let stT=0,stK=0,stOn=true;
+function playStory(){clearTimeout(stT);const el=document.getElementById('story');if(!el)return;
+ el.classList.remove('s1','s2','s3','s4');for(let i=1;i<=stK;i++)el.classList.add('s'+i);
+ document.getElementById('stCap').textContent=STORY[stK];
+ const b=document.getElementById('stBtn');b.setAttribute('aria-label',stOn?'Pausar animação':'Continuar animação');b.innerHTML='<svg class="i s" viewBox="0 0 24 24" aria-hidden="true">'+(stOn?'<path d="M8 5v14M16 5v14"/>':'<path d="M8 5l11 7-11 7z"/>')+'</svg>';
+ if(stOn)stT=setTimeout(()=>{stK=(stK+1)%5;playStory()},[1500,2800,3400,3200,4200][stK])}
+V.welcome=()=>{stOn=!matchMedia('(prefers-reduced-motion:reduce)').matches;stK=stOn?0:4;setTimeout(playStory,0);
+ return sb()+'<div class="welcome"><div class="brand">'+LOGO.replace(/"34"/g,'"44"')+'<b>ConectaPro</b></div><div class="art" id="story">'+story+'<p id="stCap"></p><button id="stBtn" data-a="stTog"></button></div><p class="hi">Bem-vindo ao ConectaPro</p><h2>O profissional certo sempre esteve por perto. Agora você encontra.</h2><p class="say">Conectamos você a quem faz o que você mais precisa, o mais rápido possível, com qualidade e confiança.</p><button class="btn g" data-a="go" data-s="login">Entrar</button><button class="btn o" style="margin-top:10px;background:transparent;color:#fff;border-color:rgba(255,255,255,.5)" data-a="go" data-s="signup">Criar conta</button></div>'};
 const G_LOGO='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 // Só aparece quando o acesso com Google está ligado no Supabase.
 const gBox=()=>'<div class="gbox">'+gBtn()+'</div>';
@@ -615,7 +643,7 @@ const A={
  locGps:async e=>{const m=document.getElementById('locMsg');e.disabled=true;m.style.color='';m.textContent='Procurando sua posição...';try{const p=await gps();const t=e.dataset.id||'me';if(t==='draft'){S.pin=p;S.sheet={k:'pin'};render(true);return}await setPlace(t,{...p,bairro:await areaName(p.lat,p.lng),exact:true});if(t==='me'){localStorage.setItem(locKey(),'gps');S.locFail=false}S.sheet=null;render(true)}catch(x){e.disabled=false;m.style.color='var(--red)';m.textContent=locErr(x)}},
  fltClear:()=>{Object.assign(S.search,{q:'',cat:'',dist:10,min:0,onlyV:false,kind:''});render(true)},
  sheet:e=>{if(S.screen==='publish')saveDraftFields();S.sheet={k:e.dataset.k,id:e.dataset.id};render(true)},
- close:()=>{S.sheet=null;render(true)},locNo:()=>{if(!localStorage.getItem(locKey()))localStorage.setItem(locKey(),'nao');S.sheet=null;render(true)},
+ close:()=>{S.sheet=null;render(true)},stTog:()=>{stOn=!stOn;playStory()},locNo:()=>{if(!localStorage.getItem(locKey()))localStorage.setItem(locKey(),'nao');S.sheet=null;render(true)},
  ovclose:(e,ev)=>{if(ev.target===e){S.sheet=null;render(true)}},
  google:e=>googleIn(e),
  forgot:()=>{const m=document.getElementById('lgEmail');go('forgot',{email:m?m.value.trim():''})},
