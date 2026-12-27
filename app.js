@@ -1,7 +1,7 @@
 /* ConectaPro – app web ligado ao Supabase */
 {
 // Versão mostrada em Meu perfil. 1º número: banco de dados ou recurso novo. 2º: segurança. 3º: ajuste simples.
-const APP_VERSION='16.0.0',TERMS='2026-12-27';
+const APP_VERSION='17.0.0',TERMS='2026-12-27';
 const SUPABASE_URL='https://dwbppgukrcdydvqwwcdb.supabase.co';
 const SUPABASE_KEY='sb_publishable_UmGpfVPeUJaQI4QY7Vj4IQ_nUratrrc';
 // Volta do Google (?code ou ?error) e do link "esqueci minha senha" (#type=recovery): lê antes de o Supabase limpar o endereço.
@@ -512,7 +512,7 @@ V.profile=()=>{const me=S.me,rn=isPro(me)?me.rating_count:me.client_rating_count
  (isPro(me)&&!me.business_ok?'<button class="card row" data-a="go" data-s="company" style="border-color:#f3d27a;background:#fffaf0;margin-bottom:12px"><span style="color:#b07a00">'+ic('crown')+'</span><div class="mid"><div class="nm">'+(S.company&&S.company.status==='documentos'?'Envie os documentos da empresa':'Informe seu CNPJ')+'</div><div class="sub" style="white-space:normal">Até lá você não aparece na busca nem vê pedidos</div></div>'+ic('chev','s')+'</button>':'')+(isPro(me)&&!me.photo_path?'<button class="card row" data-a="pickPic" data-k="foto" style="border-color:#f3d27a;background:#fffaf0;margin-bottom:12px"><span style="color:#b07a00">'+ic('camera')+'</span><div class="mid"><div class="nm">Coloque sua foto</div><div class="sub" style="white-space:normal">Sem ela você não envia propostas nem usa logo</div></div>'+ic('chev','s')+'</button>':'')+
  '<button class="card" style="padding:14px;width:100%;text-align:left" data-a="go" data-s="verify"><div style="display:flex;justify-content:space-between;align-items:center"><b>'+(me.verified?'Conta verificada':'Verificação de identidade')+'</b>'+(me.verified?'<span class="pill g">'+ic('check','s')+'Completa</span>':'<span class="pill y">'+n+' de '+ks.length+'</span>')+'</div><div class="prog"><b style="width:'+(n/ks.length*100)+'%"></b></div><span class="meta">'+(me.verified?'Seu selo aparece no perfil e nas propostas.':'Verifique para enviar propostas a pedidos que exigem selo.')+'</span></button>'+
  '<div class="card" style="margin-top:12px;padding:0 12px">'+[['list','Meus pedidos','go','myorders'],['shield','Avaliações recebidas','go','received'],...(S.mgr?[['gear','Gestão do app'+(openReps()?' ('+openReps()+')':''),'go','admin']]:[]),...(isPro(me)?[['image','Meus trabalhos','go','mywork'],['doc',me.role==='prestador'?'CNPJ do MEI':'Dados da empresa','go','company']]:[]),['edit',isPro(me)?'Editar perfil e serviços':'Editar perfil','sheet','editProfile'],...(S.lock&&S.lock.can?[['face',S.lock.on?'Entrada com '+esc(S.lock.name)+' ligada':'Entrar com '+esc(S.lock.name),'sheet','lock']]:[]),['ban','Pessoas bloqueadas','go','blocked'],['help','Suporte','go','support'],['doc','Termos de uso','go','legal','termos'],['lock','Política de privacidade','go','legal','privacidade']].map(m=>'<button class="mi" data-a="'+m[2]+'" '+(m[2]==='sheet'?'data-k':'data-s')+'="'+m[3]+'"'+(m[4]?' data-id="'+m[4]+'"':'')+'><span style="color:var(--navy)">'+ic(m[0])+'</span>'+m[1]+'<span class="chev">'+ic('chev','s')+'</span></button>').join('')+'</div>'+
- '<button class="btn o" style="margin-top:14px;color:var(--red);border-color:#f3c4c4" data-a="logout">Sair</button><button class="lk" style="display:block;margin:10px auto 0;padding:12px;color:var(--mute)" data-a="go" data-s="delete">Excluir minha conta</button><p class="note">'+esc((S.email||''))+'<br>Versão do app '+APP_VERSION+'</p></div></div>'+navBar();};
+ '<button class="btn o" style="margin-top:14px;color:var(--red);border-color:#f3c4c4" data-a="logout">Sair</button><button class="lk" style="display:block;margin:10px auto 0;padding:12px;color:var(--mute)" data-a="go" data-s="delete">Excluir minha conta</button><p class="note">'+esc((S.email||''))+'<br>Versão do app '+APP_VERSION+'</p><button class="lk" style="display:block;margin:0 auto;padding:12px" data-a="getNew">Buscar atualização</button></div></div>'+navBar();};
 V.myorders=()=>sb()+hdr('Meus pedidos')+'<div class="scr"><div class="pad">'+(S.mine.length?'<div class="card">'+S.mine.map(m=>'<button class="row" data-a="go" data-s="mine" data-id="'+m.id+'"><div class="mid"><div class="nm">'+esc(m.title)+'</div><div class="sub">'+brl(m.budget)+' · '+(m.status!=='aberto'?ST[m.status]:pl(m.props.length,'proposta','propostas')+(m.deadline?' · '+leftT(m.deadline):''))+'</div></div>'+ic('chev','s')+'</button>').join('')+'</div>':'<div class="empty">'+ic('list','l')+'<p>Você ainda não pediu nenhum serviço.</p><button class="btn g" data-a="go" data-s="publish">Pedir um serviço</button></div>')+'</div></div>';
 const stepKeys=()=>isPro(S.me)?['tel','cpf','cnpj','selfie']:['tel','cpf','selfie'];
 const selfieLeft=()=>S.selfie?Math.ceil((new Date(S.selfie.valid_until)-Date.now())/864e5):0;
@@ -792,6 +792,7 @@ const A={
   if(e.dataset.k==='ep'){const box=document.getElementById('epCat');let c=[...box.children].find(x=>x.dataset.k===k);if(!c){c=document.createElement('button');c.className='chip';c.dataset.a='epArea';c.dataset.k=k;c.textContent=data.name;box.insertBefore(c,box.lastElementChild)}c.classList.add('on');c.setAttribute('aria-pressed','true');i.value='';e.disabled=false;e.closest('.ncat').hidden=true;box.lastElementChild.setAttribute('aria-expanded','false');const m=document.getElementById('epErr');if(m)m.textContent=''}
   else if(e.dataset.k==='d'){saveDraftFields();S.draft.cat=k;render(true)}else{keepSu();if(!S.signup.cats.includes(k))S.signup.cats.push(k);render(true)}
   toast(data.existed?'A área "'+data.name+'" já existia e foi marcada.':e.dataset.k==='ep'?'Área adicionada. Toque em Salvar para confirmar.':'Área adicionada e marcada.')},
+ getNew:async e=>{e.textContent='Procurando...';const ok=await newVersion();if(NEWV){applyVersion(true);return}e.textContent='Buscar atualização';toast(ok?'Você já está na versão mais recente.':'Não consegui verificar agora. Confira a internet.')},
  epArea:e=>{e.setAttribute('aria-pressed',e.classList.toggle('on'))},
  workCat:e=>{S.workCat=e.dataset.k;render(true)},
  firms:()=>{Object.assign(S.search,{q:'',cat:'',kind:'empresa',dist:99999});go('search',{},false)},
@@ -857,9 +858,15 @@ document.getElementById('fileDoc').addEventListener('change',async e=>{const f=e
 
 // O app instalado no iPhone pode ficar com a versão antiga em memória: confere ao abrir e ao voltar.
 const VER=(([...document.scripts].find(x=>/app\.js/.test(x.src))||{}).src||'').split('v=')[1]||'';
-async function newVersion(){try{const t=await(await fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'})).text();const v=(t.match(/app\.js\?v=(\d+)/)||[])[1];
- if(location.hash||BACK.code||BACK.recovery||!v||!(+v>+VER)||sessionStorage.getItem('cp-up')===v||S.sheet||['publish','support','delete','terms','legal','reports','users','user','errors','categs','login','signup','code','setup','forgot','reset','newpass','chat','company','review','finish','disputes'].includes(S.screen)||document.querySelector('.sfx'))return;sessionStorage.setItem('cp-up',v);location.replace(location.pathname+'?v='+v)}catch(x){}}
+let NEWV='';
+// Troca de versão só quando não atrapalha: sem janela aberta, sem texto digitado e fora das telas de preenchimento.
+function applyVersion(force){const v=NEWV;if(!v||location.hash||BACK.code||BACK.recovery||S.busy||S.syncing||document.hidden)return;
+ if(!force){const [w,t]=(sessionStorage.getItem('cp-up')||'').split('|');if(w===v&&Date.now()-t<3e5)return;
+  if(S.sheet||['publish','support','delete','terms','legal','reports','users','user','errors','categs','signup','code','setup','forgot','reset','newpass','chat','company','review','finish','disputes'].includes(S.screen)||document.querySelector('.sfx')||[...app.querySelectorAll('input,textarea')].some(i=>!['checkbox','radio','hidden','file'].includes(i.type)&&i.value))return}
+ sessionStorage.setItem('cp-up',v+'|'+Date.now());location.replace(location.pathname+'?v='+v)}
+async function newVersion(){try{const t=await(await fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'})).text(),v=(t.match(/app\.js\?v=(\d+)/)||[])[1];if(!v)return false;if(+v>+VER){NEWV=v;applyVersion()}return true}catch(x){return false}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)newVersion()});newVersion();
+setInterval(()=>{if(!document.hidden)newVersion()},3e5);setInterval(()=>applyVersion(),2000);
 
 render();loadCats();
 (async()=>{let data;try{({data}=await Promise.race([sb_.auth.getSession(),new Promise((_,no)=>setTimeout(()=>no(new Error('Failed to fetch')),8000))]))}catch(e){go('offline',{msg:errMsg(e)},false);return}let u=data.session&&data.session.user;
