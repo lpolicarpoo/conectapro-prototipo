@@ -1,7 +1,7 @@
 /* ConectaPro – app web ligado ao Supabase */
 {
 // Versão mostrada em Meu perfil. 1º número: banco de dados ou recurso novo. 2º: segurança. 3º: ajuste simples.
-const APP_VERSION='11.1.0',TERMS='2026-12-27';
+const APP_VERSION='12.0.0',TERMS='2026-12-27';
 const SUPABASE_URL='https://dwbppgukrcdydvqwwcdb.supabase.co';
 const SUPABASE_KEY='sb_publishable_UmGpfVPeUJaQI4QY7Vj4IQ_nUratrrc';
 // Volta do Google (?code ou ?error) e do link "esqueci minha senha" (#type=recovery): lê antes de o Supabase limpar o endereço.
