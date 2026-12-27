@@ -17,7 +17,7 @@ const eyes=(l,r)=>{const e=(a,b,c,d)=>Math.abs(l[a].y-l[b].y)*r/(Math.abs(l[c].x
 const EYE=.12;
 // Foto de perfil: acha os rostos na imagem, no próprio aparelho.
 let imP;window.findFaces=async c=>{imP=imP||(async()=>{const v=await import(MP+'/vision_bundle.mjs');const fs=await v.FilesetResolver.forVisionTasks(MP+'/wasm');return v.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:MODEL,delegate:'CPU'},runningMode:'IMAGE',numFaces:3})})().catch(e=>{imP=null;throw e});return (await imP).detect(c).faceLandmarks.map(l=>{const X=l.map(p=>p.x),Y=l.map(p=>p.y),x=Math.min(...X),y=Math.min(...Y);return {x,y,w:Math.max(...X)-x,h:Math.max(...Y)-y}})};
-window.openSelfie=({sb,uid,gps,areaName,locErr,errMsg,done})=>{
+window.openSelfie=({sb,uid,gps,areaName,errMsg,done})=>{
  const el=document.createElement('div');el.className='sfx';el.setAttribute('role','dialog');el.setAttribute('aria-label','Selfie em vídeo');document.body.appendChild(el);
  let stream,closed=false,video;
  const stop=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null};
@@ -25,7 +25,7 @@ window.openSelfie=({sb,uid,gps,areaName,locErr,errMsg,done})=>{
  const hid=()=>{if(document.hidden&&stream){stop();intro('A gravação parou porque o app saiu da tela. Comece de novo.')}};document.addEventListener('visibilitychange',hid);
  const $=q=>el.querySelector(q);
  function page(html){el.innerHTML='<button class="sfx-x" aria-label="Fechar">✕</button>'+html;$('.sfx-x').onclick=close}
- function intro(err){page('<div class="sfx-in"><h2>Selfie em vídeo</h2><p>São 5 segundos. O app vai pedir para você virar o rosto para os dois lados.</p><ul><li>Fique em um lugar iluminado, sem óculos escuros nem boné</li><li>Só a câmera ao vivo vale: não dá para usar vídeo ou foto da galeria</li><li>A selfie recebe data, hora e local e vale por 30 dias</li></ul><label class="sfx-ok"><input type="checkbox" id="sfOk"><span>Autorizo gravar meu rosto e minha localização aproximada só para confirmar minha identidade. O vídeo fica em pasta privada e não aparece no perfil.</span></label><p class="sfx-err" role="alert"></p><button class="btn g" id="sfGo" disabled>Abrir câmera</button></div>');
+ function intro(err){page('<div class="sfx-in"><h2>Selfie em vídeo</h2><p>São 5 segundos. O app vai pedir para você virar o rosto para os dois lados.</p><ul><li>Fique em um lugar iluminado, sem óculos escuros nem boné</li><li>Só a câmera ao vivo vale: não dá para usar vídeo ou foto da galeria</li><li>A selfie recebe data e hora, e o local se você permitir. Vale por 30 dias</li></ul><label class="sfx-ok"><input type="checkbox" id="sfOk"><span>Autorizo gravar meu rosto e, se eu permitir, minha localização aproximada, só para confirmar minha identidade. O vídeo fica em pasta privada e não aparece no perfil.</span></label><p class="sfx-err" role="alert"></p><button class="btn g" id="sfGo" disabled>Abrir câmera</button></div>');
   $('.sfx-err').textContent=err||'';$('#sfOk').onchange=e=>$('#sfGo').disabled=!e.target.checked;$('#sfGo').onclick=start}
  const say=(t,k)=>{const p=$('#sfSay');if(p&&p.textContent!==t)p.textContent=t;const a=$('#sfArrow');if(a)a.className='sfx-arrow '+(k||'')};
 
@@ -41,12 +41,12 @@ window.openSelfie=({sb,uid,gps,areaName,locErr,errMsg,done})=>{
   page('<div class="sfx-cam"><video playsinline muted autoplay></video><svg viewBox="0 0 100 130" aria-hidden="true"><ellipse cx="50" cy="60" rx="34" ry="46"/></svg><div class="sfx-arrow" id="sfArrow"></div><div class="sfx-bar"><i id="sfBar"></i></div></div><p id="sfSay" class="sfx-say" aria-live="assertive">Abrindo a câmera...</p>');
   video=$('video');video.srcObject=stream;
   try{await video.play()}catch(e){}
-  let pos;say('Pegando sua localização...');
-  try{pos=await gps()}catch(e){stop();intro('A selfie precisa do carimbo de local. '+locErr(e).replace(' Ou informe seu CEP.','').replace(' ou informe seu CEP',''));return}
+  let pos=null;say('Pegando sua localização...');
+  try{pos=await gps()}catch(e){}// sem local, a selfie vale do mesmo jeito
   let lm;say('Carregando a análise do rosto...');
   try{lm=await loading}catch(e){stop();intro('Não consegui carregar a análise do rosto. Confira sua internet e tente de novo.');return}
   if(closed)return;
-  const place=await areaName(pos.lat,pos.lng);
+  const place=pos?await areaName(pos.lat,pos.lng):'Local não informado';
   for(;;){const r=await attempt(lm,track,pos,place);if(closed||!stream)return;if(r.ok){finished(r.data);return}if(r.fatal){stop();intro(r.msg);return}
    if(!await again(r.msg))return}
  }
@@ -91,13 +91,13 @@ window.openSelfie=({sb,uid,gps,areaName,locErr,errMsg,done})=>{
   const mime=(rec.mimeType||type||'video/mp4').split(';')[0],ext=mime==='video/webm'?'webm':'mp4',base=uid+'/'+id,bk=sb.storage.from('selfies');
   const up=await Promise.all([bk.upload(base+'.'+ext,new Blob(chunks,{type:mime}),{contentType:mime}),bk.upload(base+'.jpg',shot,{contentType:'image/jpeg'})]);
   const ue=up.find(x=>x.error);if(ue)return {msg:'O envio falhou. Confira a internet e tente de novo.'};
-  const r=await sb.rpc('finish_selfie',{p_id:id,p_ext:ext,p_lat:pos.lat,p_lng:pos.lng,p_place:place,p_signals:{moves,at,left:+peak.esquerda.toFixed(3),right:+peak.direita.toFixed(3),frames:seen,face,open}});
+  const r=await sb.rpc('finish_selfie',{p_id:id,p_ext:ext,p_lat:pos&&pos.lat,p_lng:pos&&pos.lng,p_place:place,p_signals:{moves,at,left:+peak.esquerda.toFixed(3),right:+peak.direita.toFixed(3),frames:seen,face,open}});
   if(r.error)return {msg:errMsg(r.error)};
   return {ok:true,data:{...r.data,shot:URL.createObjectURL(shot)}};
  }
  const photo=(now,place)=>new Promise(ok=>{const c=document.createElement('canvas'),w=c.width=video.videoWidth,h=c.height=video.videoHeight,x=c.getContext('2d');x.drawImage(video,0,0,w,h);
   const f=Math.round(Math.min(w,h)/20);x.fillStyle='rgba(13,47,96,.78)';x.fillRect(0,h-f*3.4,w,f*3.4);x.fillStyle='#fff';x.font='700 '+f+'px sans-serif';x.fillText(selfieDate(now),f*.7,h-f*2);x.font=Math.round(f*.85)+'px sans-serif';x.fillText(place,f*.7,h-f*.7,w-f*1.4);c.toBlob(ok,'image/jpeg',.88)});
- function finished(d){stop();page('<div class="sfx-in" style="text-align:center"><h2>Selfie aprovada</h2><img alt="Sua selfie com data, hora e local" src="'+d.shot+'"><p><b>'+selfieDate(d.taken_at)+'</b><br><span id="sfPl"></span></p><p>Vale até '+selfieDate(d.valid_until).slice(0,10)+'. Depois disso o app pede uma nova.</p><button class="btn g" id="sfEnd">Concluir</button></div>');$('#sfPl').textContent=d.place;$('#sfEnd').onclick=()=>{close();done(d)}}
+ function finished(d){stop();page('<div class="sfx-in" style="text-align:center"><h2>Selfie aprovada</h2><img alt="Sua selfie com data e hora" src="'+d.shot+'"><p><b>'+selfieDate(d.taken_at)+'</b><br><span id="sfPl"></span></p><p>Vale até '+selfieDate(d.valid_until).slice(0,10)+'. Depois disso o app pede uma nova.</p><button class="btn g" id="sfEnd">Concluir</button></div>');$('#sfPl').textContent=d.place;$('#sfEnd').onclick=()=>{close();done(d)}}
  intro();
 };
 window.selfieDate=d=>new Date(d).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',',' às');
