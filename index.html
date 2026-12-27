@@ -9,55 +9,35 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ConectaPro">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://dwbppgukrcdydvqwwcdb.supabase.co https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://cdn.jsdelivr.net; media-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net https://storage.googleapis.com https://dwbppgukrcdydvqwwcdb.supabase.co wss://dwbppgukrcdydvqwwcdb.supabase.co https://photon.komoot.io https://viacep.com.br; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/ https://cdn.jsdelivr.net/npm/leaflet@1.9.4/ https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://dwbppgukrcdydvqwwcdb.supabase.co https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://cdn.jsdelivr.net; media-src 'self' blob: https://dwbppgukrcdydvqwwcdb.supabase.co; connect-src 'self' https://cdn.jsdelivr.net https://storage.googleapis.com https://dwbppgukrcdydvqwwcdb.supabase.co wss://dwbppgukrcdydvqwwcdb.supabase.co https://photon.komoot.io https://viacep.com.br; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Protótipo ConectaPro</title>
+<title>ConectaPro</title>
+<meta name="description" content="Peça um serviço com uma foto e receba propostas de profissionais perto de você.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
 <style>
-/* VOICE everyday: app de serviços de bairro, confiável e direto
-   IDEA um app real já em produção, seguindo os mockups: faixa azul, botões verdes, estrelas amarelas
-   PICTURE o próprio app, em moldura de celular no computador e em tela cheia no celular
-   COLOUR azul-marinho #123e7c, verde #2e9d57, estrela #f5b301, fundo #f3f6fa
-   TYPE Figtree em todo o app
-   LAYOUT computador: celular centralizado com roteiro de teste ao lado; celular: o app ocupa a tela */
-:root{--navy:#123e7c;--navy2:#0d2f60;--green:#2e9d57;--green2:#e6f5ec;--star:#f5b301;--bg:#f3f6fa;--card:#fff;--ink:#14213a;--mute:#5b6b82;--line:#e1e7ef;--red:#c62828;--chip:#eef3fa}
+:root{--navy:#123e7c;--navy2:#0d2f60;--green:#1d7a40;--green2:#e6f5ec;--star:#f5b301;--bg:#f3f6fa;--card:#fff;--ink:#14213a;--mute:#5b6b82;--line:#e1e7ef;--red:#c62828;--chip:#eef3fa}
 :root{color-scheme:light}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overscroll-behavior:none}
 body{background:#dfe7f1;color:var(--ink);font:15px/1.45 Figtree,system-ui,-apple-system,sans-serif;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
-.stage{height:100%;display:flex;align-items:center;justify-content:center;gap:48px;padding:24px}
-.guide{max-width:300px;color:#1b2b45}
-.guide h1{font-size:30px;line-height:1.08;letter-spacing:-.02em;margin:0 0 10px;color:var(--navy)}
-.guide p{margin:0 0 14px;color:#44556e}
-.guide ol{margin:0;padding-left:20px}.guide li{margin:6px 0}
-.guide small{display:block;margin-top:16px;color:#6a7a90;font-size:13px}
-.device{width:390px;height:min(844px,calc(100vh - 48px));border-radius:46px;background:#0b1424;padding:11px;box-shadow:0 30px 60px -20px rgba(16,40,80,.45);flex:none}
-.app{position:relative;height:100%;border-radius:36px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
-.sb{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 30px;font-size:14px;font-weight:700;color:#fff;background:var(--navy)}
-.sb.light{background:var(--bg);color:var(--ink)}
-.sb i{display:flex;gap:5px;align-items:center}
-@media(max-width:600px){
- body{background:var(--bg)}
- .stage{padding:0;display:block}.guide{display:none}
- .device{width:100%;height:100%;border-radius:0;padding:0;box-shadow:none;background:var(--bg)}
- .app{border-radius:0}
- .sb{display:none}
- .hd{padding-top:calc(env(safe-area-inset-top,0px) + 10px)!important}
- .nav{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 6px)!important}
- .foot{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 12px)!important}
- .cbar{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 10px)!important}
- .sheet{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important}
- .toast{top:calc(env(safe-area-inset-top,0px) + 10px)!important}
- .welcome{padding-top:calc(env(safe-area-inset-top,0px) + 30px)!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)!important}
-}
-@media(min-width:601px) and (max-width:860px){.guide{display:none}}
+.stage{height:100%;display:flex;justify-content:center}
+.device{width:100%;max-width:640px;height:100%;background:var(--bg);flex:none}
+.app{position:relative;height:100%;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.hd{padding-top:calc(env(safe-area-inset-top,0px) + 10px)!important}
+.nav{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 6px)!important}
+.foot{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 12px)!important}
+.cbar{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 10px)!important}
+.sheet{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important}
+.toast{top:calc(env(safe-area-inset-top,0px) + 10px)!important}
+.welcome{padding-top:calc(env(safe-area-inset-top,0px) + 30px)!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)!important}
+@media(min-width:641px){.device{box-shadow:0 0 40px rgba(16,40,80,.18)}}
 svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 svg.i.s{width:16px;height:16px}svg.i.l{width:28px;height:28px}
 .hd{flex:none;background:var(--navy);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px 12px}
@@ -77,7 +57,7 @@ svg.i.s{width:16px;height:16px}svg.i.l{width:28px;height:28px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px}
 .sec{display:flex;align-items:baseline;justify-content:space-between;margin:20px 0 8px}
 .sec h3{margin:0;font-size:16px}
-.sec button{color:var(--green);font-weight:700;font-size:14px}
+.sec button{min-height:44px;color:var(--green);font-weight:700;font-size:14px}
 .search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:0 12px;height:48px;color:var(--mute);width:100%;text-align:left;box-shadow:0 6px 18px -10px rgba(18,62,124,.35)}
 .search input{border:0;outline:0;flex:1;height:100%;background:none;font-size:16px}
 .loc{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--navy);font-size:14px;margin:10px 2px 0}
@@ -164,7 +144,7 @@ textarea.in{height:96px;padding:10px 12px;resize:none}
 .media div{aspect-ratio:1;border-radius:12px;overflow:hidden;position:relative;background:#dde5ef}
 .media img,.media video{width:100%;height:100%;object-fit:cover;display:block}
 .media .vt{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:1px 6px;border-radius:6px}
-.media button{position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center}
+.media button{position:absolute;top:5px;right:5px;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center}
 .photos{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none}
 .photos::-webkit-scrollbar{display:none}
 .photos figure{margin:0;flex:none;width:132px;scroll-snap-align:start}
@@ -259,7 +239,7 @@ textarea.in{height:96px;padding:10px 12px;resize:none}
 .jobbar{flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 16px;background:var(--green2);font-size:13px;border-bottom:1px solid var(--line)}.jobbar span{min-width:0}.jobbar b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jobbar u{flex:none;color:var(--green);font-weight:700;text-decoration:none;padding:6px 0}
 .shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.shot{margin:0;min-width:0}.shot .ph{width:100%;height:150px;border-radius:14px;overflow:hidden;background:var(--chip);display:grid;place-items:center}.shot .ph{grid-template-rows:100%}.shot .add{grid-template-rows:none}.shot img{width:100%;height:100%;object-fit:cover;object-position:bottom;display:block;cursor:pointer}
 .shot .add{border:2px dashed #b9c6da;color:var(--navy);font-weight:700;font-size:14px;gap:6px;align-content:center}.shot .off{color:var(--mute);font-weight:500}.shot figcaption{display:block;font-size:12.5px;color:var(--mute);margin-top:6px;line-height:1.35}.shot figcaption b{display:block;color:var(--ink);font-size:14px}
-.spick{margin-top:12px}.spick b{font-size:14px}.spick div{display:flex;gap:4px;margin-left:-6px}.spick button{width:48px;height:48px;display:grid;place-items:center;color:#cfd8e6}.spick button svg{width:36px;height:36px;fill:currentColor}.spick button.on{color:#f0ad2e}
+.spick{margin-top:12px}.spick b{font-size:14px}.spick div{display:flex;gap:4px;margin-left:-6px}.spick button{width:48px;height:48px;display:grid;place-items:center;color:#8492a8}.spick button svg{width:36px;height:36px;fill:currentColor}.spick button.on{color:#f0ad2e}
 .sfx-cam.rear video{transform:none}.shut{width:76px;height:76px;border-radius:50%;background:#fff;border:6px solid #9fb3d1;background-clip:padding-box;flex:none}.shut:disabled{opacity:.5}
 .hero{padding:16px}.hero span,.tile span{color:var(--mute);font-size:14px}.hero b{display:block;font-size:44px;line-height:1.1;margin:2px 0}.hero small,.tile small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.tile{padding:12px 14px}.tile b{display:block;font-size:24px;margin-top:2px}
@@ -280,25 +260,22 @@ input[type=date].in{-webkit-appearance:none;appearance:none;display:block;min-wi
 .wk figcaption{font-size:12.5px;color:var(--mute);margin-top:6px;line-height:1.35}.wk figcaption b{display:block;color:var(--ink);font-size:14px}
 .wdel{display:block;color:var(--red);font-weight:600;padding:10px 0;font-size:13px}
 .kv{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.kv span{color:var(--mute);flex:none}.kv b{text-align:right;font-weight:600}
+.sheet:focus{outline:0}
+.lk{color:var(--navy);font-weight:600;text-decoration:underline;display:inline}
+.agree{display:flex;gap:12px;align-items:flex-start;margin:10px 0 0;font-size:14px;line-height:1.45}.agree input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--green)}
+.flg{display:block;font-size:12.5px;color:var(--mute);text-decoration:underline;padding:10px 0;min-height:40px}
+.bub.them{cursor:pointer}
+.faq details{border-top:1px solid var(--line)}.faq details:first-child{border:0}.faq summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;font-weight:600;cursor:pointer;list-style:none}.faq summary::-webkit-details-marker{display:none}.faq details[open] summary svg{transform:rotate(90deg)}.faq p{margin:0;padding:0 14px 14px;color:var(--mute)}
+.ul{margin:6px 0 12px;padding-left:20px}.ul li{margin:4px 0}
+.doc h1{font-size:23px;line-height:1.2;margin:4px 0}.doc h2{font-size:17px;margin:22px 0 6px}.doc p,.doc li{overflow-wrap:anywhere}.doc ul{padding-left:20px}.doc a{color:var(--navy)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<div class="stage">
-  <aside class="guide">
-    <h1>Protótipo ConectaPro</h1>
-    <p>Versão web navegável para validar a ideia. No celular, abra este link e o app ocupa a tela inteira.</p>
-    <ol>
-      <li>Crie sua conta e veja o mapa com prestadores perto de você.</li>
-      <li>Toque no <b>+</b> e peça um serviço com foto ou vídeo e um orçamento.</li>
-      <li>Espere alguns segundos: chegam propostas. Aumente o orçamento ou aceite uma.</li>
-      <li>Cliente não vê pedidos de outras pessoas. Para enviar propostas, entre com uma conta de prestador.</li>
-      <li>Fale com o suporte de IA pelo menu do perfil.</li>
-    </ol>
-    <small>Conectado a um banco de dados real. Os prestadores de exemplo respondem automaticamente; crie uma segunda conta em outro celular para testar entre pessoas reais.</small>
-  </aside>
+<main class="stage">
   <div class="device"><div class="app" id="app"></div></div>
-</div>
+</main>
 <input type="file" id="fileMedia" accept="image/*,video/*" multiple hidden>
 <input type="file" id="fileChat" accept="image/*" hidden>
 <input type="file" id="filePic" accept="image/*" hidden>
@@ -306,8 +283,8 @@ input[type=date].in{-webkit-appearance:none;appearance:none;display:block;min-wi
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
-<script src="selfie.js?v=20"></script>
-<script src="foto.js?v=20"></script>
-<script src="app.js?v=20"></script>
+<script src="selfie.js?v=21"></script>
+<script src="foto.js?v=21"></script>
+<script src="app.js?v=21"></script>
 </body>
 </html>
